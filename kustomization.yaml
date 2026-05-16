@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
+  annotations:
+    grafana_folder: "Kubernetes / OTEL"
+
+configMapGenerator:
+  - name: otel-dashboard-compute-cluster
+    files:
+      - dashboards/compute-cluster.json
+  - name: otel-dashboard-compute-namespace-pods
+    files:
+      - dashboards/compute-namespace-pods.json
+  - name: otel-dashboard-compute-namespace-workloads
+    files:
+      - dashboards/compute-namespace-workloads.json
+  - name: otel-dashboard-compute-node-pods
+    files:
+      - dashboards/compute-node-pods.json
+  - name: otel-dashboard-compute-pod
+    files:
+      - dashboards/compute-pod.json
+  - name: otel-dashboard-compute-workload
+    files:
+      - dashboards/compute-workload.json
+  - name: otel-dashboard-networking-cluster
+    files:
+      - dashboards/networking-cluster.json
+  - name: otel-dashboard-networking-namespace-pods
+    files:
+      - dashboards/networking-namespace-pods.json
+  - name: otel-dashboard-networking-namespace-workloads
+    files:
+      - dashboards/networking-namespace-workloads.json
+  - name: otel-dashboard-networking-pod
+    files:
+      - dashboards/networking-pod.json
+  - name: otel-dashboard-networking-workload
+    files:
+      - dashboards/networking-workload.json
+  - name: otel-dashboard-persistent-volumes
+    files:
+      - dashboards/persistent-volumes.json

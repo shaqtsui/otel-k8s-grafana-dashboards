@@ -1,0 +1,216 @@
+{
+  "uid": "otel-net-ns-workloads",
+  "title": "Kubernetes / OTEL / Networking / Namespace (Workloads)",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "pluginId": "prometheus",
+        "query": "prometheus",
+        "label": "Datasource",
+        "hide": 0,
+        "refresh": 1,
+        "current": {},
+        "options": [],
+        "multi": false
+      },
+      {
+        "name": "cluster",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(k8s_pod_network_io_bytes_total, cluster)",
+          "refId": "StandardVariableQuery"
+        },
+        "label": "Cluster",
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "current": {},
+        "options": [],
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(k8s_pod_phase{cluster=\"$cluster\"}, k8s_namespace_name)",
+          "refId": "StandardVariableQuery"
+        },
+        "label": "Namespace",
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "current": {},
+        "options": [],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Receive Bandwidth by Workload (Bps)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(rate(k8s_pod_network_io_bytes_total{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", direction=\"receive\", k8s_deployment_name!=\"\"}[5m])) by (k8s_deployment_name)",
+          "legendFormat": "deploy/{{k8s_deployment_name}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(rate(k8s_pod_network_io_bytes_total{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", direction=\"receive\", k8s_statefulset_name!=\"\"}[5m])) by (k8s_statefulset_name)",
+          "legendFormat": "sts/{{k8s_statefulset_name}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(rate(k8s_pod_network_io_bytes_total{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", direction=\"receive\", k8s_daemonset_name!=\"\"}[5m])) by (k8s_daemonset_name)",
+          "legendFormat": "ds/{{k8s_daemonset_name}}",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Transmit Bandwidth by Workload (Bps)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(rate(k8s_pod_network_io_bytes_total{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", direction=\"transmit\", k8s_deployment_name!=\"\"}[5m])) by (k8s_deployment_name)",
+          "legendFormat": "deploy/{{k8s_deployment_name}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(rate(k8s_pod_network_io_bytes_total{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", direction=\"transmit\", k8s_statefulset_name!=\"\"}[5m])) by (k8s_statefulset_name)",
+          "legendFormat": "sts/{{k8s_statefulset_name}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(rate(k8s_pod_network_io_bytes_total{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", direction=\"transmit\", k8s_daemonset_name!=\"\"}[5m])) by (k8s_daemonset_name)",
+          "legendFormat": "ds/{{k8s_daemonset_name}}",
+          "refId": "C"
+        }
+      ]
+    }
+  ]
+}

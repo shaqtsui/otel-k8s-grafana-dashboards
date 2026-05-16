@@ -1,0 +1,342 @@
+{
+  "uid": "otel-compute-ns-workloads",
+  "title": "Kubernetes / OTEL / Compute Resources / Namespace (Workloads)",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "pluginId": "prometheus",
+        "query": "prometheus",
+        "label": "Datasource",
+        "hide": 0,
+        "refresh": 1,
+        "current": {},
+        "options": [],
+        "multi": false
+      },
+      {
+        "name": "cluster",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(k8s_node_allocatable_cpu, cluster)",
+          "refId": "StandardVariableQuery"
+        },
+        "label": "Cluster",
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "current": {},
+        "options": [],
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(k8s_pod_phase{cluster=\"$cluster\"}, k8s_namespace_name)",
+          "refId": "StandardVariableQuery"
+        },
+        "label": "Namespace",
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "current": {},
+        "options": [],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "CPU Usage by Workload",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_cpu_usage{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_deployment_name!=\"\"}) by (k8s_deployment_name)",
+          "legendFormat": "deploy/{{k8s_deployment_name}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_cpu_usage{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_statefulset_name!=\"\"}) by (k8s_statefulset_name)",
+          "legendFormat": "sts/{{k8s_statefulset_name}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_cpu_usage{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_daemonset_name!=\"\"}) by (k8s_daemonset_name)",
+          "legendFormat": "ds/{{k8s_daemonset_name}}",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Memory Usage by Workload",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_deployment_name!=\"\"}) by (k8s_deployment_name)",
+          "legendFormat": "deploy/{{k8s_deployment_name}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_statefulset_name!=\"\"}) by (k8s_statefulset_name)",
+          "legendFormat": "sts/{{k8s_statefulset_name}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_daemonset_name!=\"\"}) by (k8s_daemonset_name)",
+          "legendFormat": "ds/{{k8s_daemonset_name}}",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Deployment Workload Summary (deployments only)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mem Usage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mem Request"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "CPU Usage",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_cpu_usage{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_deployment_name!=\"\"}) by (k8s_deployment_name)",
+          "instant": true,
+          "refId": "A",
+          "legendFormat": "{{k8s_deployment_name}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(k8s_container_cpu_request{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\"}) by (k8s_deployment_name)",
+          "instant": true,
+          "refId": "B",
+          "legendFormat": "{{k8s_deployment_name}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\", k8s_deployment_name!=\"\"}) by (k8s_deployment_name)",
+          "instant": true,
+          "refId": "C",
+          "legendFormat": "{{k8s_deployment_name}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "sum(k8s_container_memory_request_bytes{cluster=\"$cluster\", k8s_namespace_name=\"$namespace\"}) by (k8s_deployment_name)",
+          "instant": true,
+          "refId": "D",
+          "legendFormat": "{{k8s_deployment_name}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "k8s_deployment_name": "Workload",
+              "Value #A": "CPU Usage",
+              "Value #B": "CPU Request",
+              "Value #C": "Mem Usage",
+              "Value #D": "Mem Request"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

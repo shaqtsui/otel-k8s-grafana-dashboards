@@ -1,0 +1,301 @@
+{
+  "uid": "otel-persistent-volumes",
+  "title": "Kubernetes / OTEL / Persistent Volumes",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "pluginId": "prometheus",
+        "query": "prometheus",
+        "label": "Datasource",
+        "hide": 0,
+        "refresh": 1,
+        "current": {},
+        "options": [],
+        "multi": false
+      },
+      {
+        "name": "cluster",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(k8s_volume_capacity_bytes, cluster)",
+          "refId": "StandardVariableQuery"
+        },
+        "label": "Cluster",
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "current": {},
+        "options": [],
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(k8s_volume_capacity_bytes{cluster=\"$cluster\"}, k8s_namespace_name)",
+          "refId": "StandardVariableQuery"
+        },
+        "label": "Namespace",
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0,
+        "includeAll": true,
+        "multi": false,
+        "allValue": ".*",
+        "current": {},
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Persistent Volume Usage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          },
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "% Used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-background"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.7
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.9
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Inodes Free"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "% Used",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "k8s_volume_capacity_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}",
+          "instant": true,
+          "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}/{{k8s_volume_name}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "k8s_volume_capacity_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"} - k8s_volume_available_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}",
+          "instant": true,
+          "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}/{{k8s_volume_name}}",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "k8s_volume_available_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}",
+          "instant": true,
+          "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}/{{k8s_volume_name}}",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "(k8s_volume_capacity_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"} - k8s_volume_available_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}) / k8s_volume_capacity_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}",
+          "instant": true,
+          "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}/{{k8s_volume_name}}",
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "k8s_volume_inodes_free_ratio{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}",
+          "instant": true,
+          "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}/{{k8s_volume_name}}",
+          "refId": "E"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "k8s_pod_uid": true,
+              "otel_scope_name": true,
+              "otel_scope_version": true,
+              "cluster": true,
+              "job": true
+            },
+            "renameByName": {
+              "k8s_namespace_name": "Namespace",
+              "k8s_pod_name": "Pod",
+              "k8s_volume_name": "Volume",
+              "k8s_volume_type": "Type",
+              "Value #A": "Capacity",
+              "Value #B": "Used",
+              "Value #C": "Available",
+              "Value #D": "% Used",
+              "Value #E": "Inodes Free"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Volume Usage Over Time (bytes)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "expr": "k8s_volume_capacity_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"} - k8s_volume_available_bytes{cluster=\"$cluster\", k8s_namespace_name=~\"$namespace\"}",
+          "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}/{{k8s_volume_name}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}
